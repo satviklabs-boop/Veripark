@@ -1,0 +1,16 @@
+# Generated artefacts (reproducible with `python -m verifyperk.cli all`)
+out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

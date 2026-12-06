@@ -1,0 +1,138 @@
+{
+  "version": "2026.11-rules-v7",
+  "description": "Transaction risk decisioning for card and account-to-account transfers. Rules 11 and 12 (untrusted_device, cross_border) are BLOCK only for the STANDARD tier; SILVER/GOLD/VIP customers are exempt. Every rule is evaluated and the decision is the worst severity among fired rules (ALLOW < REVIEW < BLOCK).",
+  "fx_to_usd": { "USD": 1.0, "EUR": 1.08, "GBP": 1.27, "INR": 0.012 },
+  "rules": [
+    {
+      "id": "velocity_count",
+      "severity": "BLOCK",
+      "source": "More than 5 card/account transactions in the trailing 24h.",
+      "conditions": [{ "field": "txn_count_24h", "op": ">", "value": 5 }]
+    },
+    {
+      "id": "velocity_amount",
+      "severity": "BLOCK",
+      "source": "Trailing-24h sum exceeds 20000 (USD-equivalent).",
+      "conditions": [{ "field": "amount_sum_24h", "op": ">", "value": 20000 }]
+    },
+    {
+      "id": "high_value_band",
+      "severity": "REVIEW",
+      "source": "Amount above 10000 and at most 25000 (USD-equivalent) triggers analyst review.",
+      "conditions": [
+        { "field": "amount", "op": ">", "value": 10000 },
+        { "field": "amount", "op": "<=", "value": 25000 }
+      ]
+    },
+    {
+      "id": "block_threshold",
+      "severity": "BLOCK",
+      "source": "Single-transaction amount strictly above 25000 (USD-equivalent).",
+      "conditions": [{ "field": "amount", "op": ">", "value": 25000 }]
+    },
+    {
+      "id": "channel_ecom",
+      "severity": "BLOCK",
+      "source": "ECOM transaction strictly above 500 (USD-equivalent).",
+      "conditions": [
+        { "field": "channel", "op": "==", "value": "ECOM" },
+        { "field": "amount", "op": ">", "value": 500 }
+      ]
+    },
+    {
+      "id": "velocity_review",
+      "severity": "REVIEW",
+      "source": "Low-intensity velocity: at least 4 transactions in the trailing 24h.",
+      "conditions": [{ "field": "txn_count_24h", "op": ">=", "value": 4 }]
+    },
+    {
+      "id": "new_account",
+      "severity": "REVIEW",
+      "source": "Account opened strictly less than 30 days ago.",
+      "conditions": [{ "field": "account_age_days", "op": "<", "value": 30 }]
+    },
+    {
+      "id": "night_hours",
+      "severity": "REVIEW",
+      "source": "Transaction between 22:00 (inclusive) and 23:59 (inclusive). 00:00-05:59 are handled by the overnight band only when hour_of_day < 6; this v7 boundary is 22-23.",
+      "conditions": [
+        { "field": "hour_of_day", "op": ">=", "value": 22 },
+        { "field": "hour_of_day", "op": "<=", "value": 23 }
+      ]
+    },
+    {
+      "id": "high_risk_review",
+      "severity": "REVIEW",
+      "source": "High-risk country (NG or RU) for any amount.",
+      "conditions": [
+        {
+          "field": "country",
+          "op": "==",
+          "value": "NG",
+          "or": [{ "field": "country", "op": "==", "value": "RU" }]
+        }
+      ]
+    },
+    {
+      "id": "new_payee",
+      "severity": "REVIEW",
+      "source": "First payment to a newly added payee.",
+      "conditions": [{ "field": "is_new_payee", "op": "==", "value": true }]
+    },
+    {
+      "id": "untrusted_device",
+      "severity": "BLOCK",
+      "source": "Untrusted device. STANDARD tier only.",
+      "conditions": [
+        { "field": "device_trusted", "op": "==", "value": false },
+        { "field": "customer_tier", "op": "==", "value": "STANDARD" }
+      ]
+    },
+    {
+      "id": "cross_border",
+      "severity": "BLOCK",
+      "source": "Cross-border transaction. STANDARD tier only.",
+      "conditions": [
+        { "field": "is_cross_border", "op": "==", "value": true },
+        { "field": "customer_tier", "op": "==", "value": "STANDARD" }
+      ]
+    },
+    {
+      "id": "merchant_gift_country",
+      "severity": "BLOCK",
+      "source": "Gift-card merchant transaction of at least 1000.",
+      "conditions": [
+        { "field": "merchant_category", "op": "==", "value": "GIFT_CNTRY" },
+        { "field": "amount", "op": ">=", "value": 1000 }
+      ]
+    },
+    {
+      "id": "foreign_large",
+      "severity": "REVIEW",
+      "source": "Cross-border transaction above 5000 (USD-equivalent).",
+      "conditions": [
+        { "field": "is_cross_border", "op": "==", "value": true },
+        { "field": "amount", "op": ">", "value": 5000 }
+      ]
+    },
+    {
+      "id": "low_risk_auto_allow",
+      "severity": "ALLOW",
+      "source": "Low-risk auto-allow: amount below 200 and any trust/loyalty signal present.",
+      "conditions": [
+        { "field": "amount", "op": "<", "value": 200 },
+        {
+          "field": "device_trusted",
+          "op": "==",
+          "value": true,
+          "or": [
+            { "field": "customer_tier", "op": "==", "value": "VIP" },
+            { "field": "customer_tier", "op": "==", "value": "GOLD" },
+            { "field": "is_new_payee", "op": "==", "value": false },
+            { "field": "country", "op": "==", "value": "US" }
+          ]
+        }
+      ]
+    }
+  ]
+}
