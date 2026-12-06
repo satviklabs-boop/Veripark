@@ -1,0 +1,18 @@
+{
+  "description": "A single transaction in the shape the engine accepts. Use it to smoke-test the oracle and the engine, and as the template for a manual repro.",
+  "transaction": {
+    "amount": 320.5,
+    "currency": "USD",
+    "channel": "ECOM",
+    "merchant_category": "ELECTRONICS",
+    "country": "US",
+    "customer_tier": "SILVER",
+    "account_age_days": 120,
+    "txn_count_24h": 2,
+    "amount_sum_24h": 320.5,
+    "hour_of_day": 14,
+    "is_new_payee": false,
+    "device_trusted": true,
+    "is_cross_border": false
+  }
+}
