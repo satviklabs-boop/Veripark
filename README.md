@@ -8,7 +8,15 @@ to the smallest input that reproduces it. It is built for the version of this
 problem I have actually lived: a 15-rule decisioning service, a sprint's
 worth of tests, and a boundary bug that a green suite never saw.
 
-Python 3.10+. Standard library only, no install step.
+**Repository:** <https://github.com/satviklabs-boop/Veripark>
+
+Python 3.10+. Standard library only, no install step. Clone and run:
+
+```powershell
+git clone https://github.com/satviklabs-boop/Veripark.git
+cd Veripark
+python -m verifyperk.cli all
+```
 
 ---
 
